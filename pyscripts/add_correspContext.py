@@ -157,7 +157,7 @@ for i, ndf in df.groupby("corresp_id"):
                 target=x["prev"].split("/")[-1],
             )
             prevCorr.text = (
-                "" if x["prev_title"] is None else x["prev_title"].split("/")[-1]
+                "" if x["prev_title"] is None else x["prev_title"]
             )
         if pd.notna(x["next"]):
             nextCorr = ET.SubElement(
@@ -169,7 +169,7 @@ for i, ndf in df.groupby("corresp_id"):
                 target=x["next"].split("/")[-1],
             )
             nextCorr.text = (
-                "" if x["next_title"] is None else x["next_title"].split("/")[-1]
+                "" if x["next_title"] is None else x["next_title"]
             )
         if pd.notna(x["gen_prev"]):
             genPrevCorr = ET.SubElement(
@@ -177,12 +177,12 @@ for i, ndf in df.groupby("corresp_id"):
                 "ref",
                 subtype="previous_letter",
                 type="withinCollection",
-                target=x["gen_prev"].split("/")[-1],
+                target=x["gen_prev"],
             )
             genPrevCorr.text = (
                 ""
                 if x["gen_prev_title"] is None
-                else x["gen_prev_title"].split("/")[-1]
+                else x["gen_prev_title"]
             )
         if pd.notna(x["gen_next"]):
             genNextCorr = ET.SubElement(
