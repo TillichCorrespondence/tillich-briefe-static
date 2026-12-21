@@ -510,21 +510,39 @@
                 <xsl:if test="tei:monogr/tei:author">
                     <xsl:for-each select="tei:monogr/tei:author">
                         <xsl:choose>
-                            <!-- First author: surname, forename -->
-                            <xsl:when test="position() = 1">
-                                <xsl:value-of select="tei:surname"/>
-                                <xsl:text>, </xsl:text>
-                                <xsl:value-of select="tei:forename"/>
+                            <!-- surname + forename: "Tillich, Paul" -->
+                            <xsl:when test="tei:surname and tei:forename">
+                                <xsl:choose>
+<!--                                    the first is Tillich, Paul-->
+                                    <xsl:when test="position() = 1">
+                                        <xsl:value-of select="tei:surname"/>
+                                        <xsl:text>, </xsl:text>
+                                        <xsl:value-of select="tei:forename"/>                                    
+                                     </xsl:when>
+<!--                                    second and after Paul Tillich-->
+                                    <xsl:otherwise>
+                                        <xsl:value-of select="tei:forename"/> 
+                                        <xsl:text> </xsl:text>
+                                        <xsl:value-of select="tei:surname"/>
+                                    </xsl:otherwise>
+                                </xsl:choose>
                             </xsl:when>
-                            
-                            <!-- Subsequent authors: forename surname -->
-                            <xsl:otherwise>
-                                <xsl:text>, </xsl:text>
-                                <xsl:value-of select="tei:forename"/>
-                                <xsl:text> </xsl:text>
+                            <!-- only a surname -->
+                            <xsl:when test="tei:surname">
                                 <xsl:value-of select="tei:surname"/>
+                            </xsl:when>
+                            <!-- only <name> -->
+                            <xsl:when test="tei:name">
+                                <xsl:value-of select="tei:name"/>
+                            </xsl:when>
+                            <!-- anything else: plain text inside <author> -->
+                            <xsl:otherwise>
+                                <xsl:value-of select="normalize-space(.)"/>
                             </xsl:otherwise>
                         </xsl:choose>
+                        <xsl:if test="position() != last()">
+                            <xsl:text>; </xsl:text>
+                        </xsl:if>                    
                     </xsl:for-each>
                     
                     <xsl:text>: </xsl:text>
@@ -536,7 +554,10 @@
                 
                 <xsl:if test="tei:monogr/tei:imprint">
                     <xsl:text>. </xsl:text>
-                    
+                    <xsl:if test="tei:monogr/tei:imprint/tei:biblScope">
+                        <xsl:value-of select="tei:monogr/tei:imprint/tei:biblScope"></xsl:value-of>
+                        <xsl:text>. </xsl:text>
+                    </xsl:if>
                     <xsl:if test="tei:monogr/tei:imprint/tei:publisher">
                         <xsl:apply-templates select="tei:monogr/tei:imprint/tei:publisher"/>
                         <xsl:text>, </xsl:text>
