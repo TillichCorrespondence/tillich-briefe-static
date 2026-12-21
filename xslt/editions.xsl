@@ -643,15 +643,21 @@
             
             <!-- BOOK -->
             <xsl:when test="@type = 'book' or @type = 'monograph'">
-                
-                <span class="author">
-                    <xsl:value-of select="tei:monogr/tei:author/tei:surname"/>
-                    <xsl:text>, </xsl:text>
-                    <xsl:value-of select="tei:monogr/tei:author/tei:forename"/>
-                </span>
-                
-                <xsl:text>. </xsl:text>
-                
+                <xsl:if test="tei:monogr/tei:author">
+                    <span class="author">
+                        <xsl:choose>
+                            <xsl:when test="tei:monogr/tei:author/tei:name">
+                                <xsl:value-of select="tei:monogr/tei:author/tei:name"/>
+                            </xsl:when>
+                            <xsl:otherwise>
+                                <xsl:value-of select="tei:monogr/tei:author/tei:surname"/>
+                                <xsl:text>, </xsl:text>
+                                <xsl:value-of select="tei:monogr/tei:author/tei:forename"/>                        
+                            </xsl:otherwise>
+                        </xsl:choose>
+                    </span>                
+                    <xsl:text>. </xsl:text>
+                </xsl:if>
                 <span class="dse-italic">
                     <xsl:value-of select="tei:monogr/tei:title"/>
                 </span>
