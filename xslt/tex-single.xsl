@@ -174,11 +174,12 @@
  
     
     <!-- Text formatting -->
-    <xsl:template match="tei:hi[@rend='u']">\underline{<xsl:apply-templates/>}</xsl:template>
-    
+<!--    all hi should be italics - online meeting Nov. 2026-->
+    <!--<xsl:template match="tei:hi[@rend='u']">\underline{<xsl:apply-templates/>}</xsl:template>    
     <xsl:template match="tei:hi[@rend='uu']">\underline{\underline{<xsl:apply-templates/>}}</xsl:template>
+    <xsl:template match="tei:hi[@rend='aq']">\textit{<xsl:apply-templates/>}</xsl:template>-->
     
-    <xsl:template match="tei:hi[@rend='aq']">\textit{<xsl:apply-templates/>}</xsl:template>
+    <xsl:template match="tei:hi[@rend='u' or'uu' or 'aq']">\textit{<xsl:apply-templates/>}</xsl:template>
     
     <xsl:template match="tei:del[@rend='ow']">\sout{<xsl:apply-templates/>}
     </xsl:template>
