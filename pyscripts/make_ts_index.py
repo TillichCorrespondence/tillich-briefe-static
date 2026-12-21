@@ -3,13 +3,13 @@ import os
 
 from acdh_cfts_pyutils import CFTS_COLLECTION
 from acdh_cfts_pyutils import TYPESENSE_CLIENT as client
-from acdh_tei_pyutils.tei import TeiReader
 from acdh_tei_pyutils.utils import (
     check_for_hash,
     extract_fulltext_with_spacing,
     get_xmlid,
     make_entity_label,
     normalize_string,
+    TeiReader
 )
 from tqdm import tqdm
 from typesense.exceptions import ObjectNotFound
@@ -19,6 +19,8 @@ tag_blacklist = [
     "abbr",
     "del",
 ]
+
+XML_ID = "{http://www.w3.org/XML/1998/namespace}id"  # how lxml spells xml:id
 
 LT_1934 = os.environ.get("LT_1934")
 if LT_1934:
@@ -61,6 +63,44 @@ current_schema = {
         {"name": "bibles", "type": "string[]", "facet": True, "optional": True},
     ],
 }
+# function use listperson.xml to check for the unique right spelling of persons, 
+# since in the letters their names often vary (Hannah Tillich, Hannah Werner etc.)
+def load_person_lookup(path="data/indices/listperson.xml"):
+    """Return {"tillich_person_id__1": "Abaelard, Peter", ...}"""
+    lookup = {}
+    list_doc = TeiReader(path)
+    for person in list_doc.any_xpath(".//tei:person[@xml:id]"):
+        person_id = person.get(XML_ID)
+        names = person.xpath("./tei:persName", namespaces={"tei": "http://www.tei-c.org/ns/1.0"})
+        if person_id and names:
+            # take the first persName; normalize like the other labels
+            lookup[person_id] = normalize_string("".join(names[0].itertext()))
+    return lookup
+
+
+PERSON_LOOKUP = load_person_lookup()
+
+# function to get all persName from correspAction and use their name from listperson.xml
+def extract_persons(doc, action_type, x, fallback_label="Kein Absender"):
+    persons = []
+    for pers in doc.any_xpath(f'.//tei:correspAction[@type="{action_type}"]/tei:persName'):
+        ref = pers.get("ref")
+        person_id = check_for_hash(ref) if ref else None
+        name_in_doc = normalize_string("".join(pers.itertext()))
+
+        # the ref is the source of truth: prefer the name from listperson
+        label = PERSON_LOOKUP.get(person_id)
+        if label is None:
+            if person_id:
+                print(f"{person_id} (in {x}) not found in listperson.xml, using name from document")
+            label = name_in_doc
+
+        persons.append({"label": label, "id": person_id})
+
+    if not persons:
+        print(f"{action_type} issues in {x}: no persName found")
+        persons.append({"label": fallback_label, "id": None})
+    return persons
 
 client.collections.create(current_schema)
 dates = set()
@@ -97,34 +137,9 @@ for x in tqdm(files, total=len(files)):
         cfts_record["year"] = int(date_str[:4])
     except ValueError:
         pass
-    record["sender"] = []
-    try:
-        sender_label = normalize_string(
-            doc.any_xpath('.//tei:correspAction[@type="sent"]/tei:persName/text()')[0]
-        )
-        sender_id = check_for_hash(
-            doc.any_xpath('.//tei:correspAction[@type="sent"]/tei:persName/@ref')[0]
-        )
-    except Exception as e:
-        print(f"sender issues in {x}, due to: {e}")
-        sender_label = "Kein Absender"
-        sender_id = None
-    record["sender"].append({"label": sender_label, "id": sender_id})
-    record["receiver"] = []
-    try:
-        receiver_label = normalize_string(
-            doc.any_xpath('.//tei:correspAction[@type="received"]/tei:persName/text()')[
-                0
-            ]
-        )
-        receiver_id = check_for_hash(
-            doc.any_xpath('.//tei:correspAction[@type="received"]/tei:persName/@ref')[0]
-        )
-    except Exception as e:
-        print(f"receiver issues in {x}, due to: {e}")
-        receiver_label = "Kein Absender"
-        receiver_id = None
-    record["receiver"].append({"label": receiver_label, "id": receiver_id})
+    record["sender"] = extract_persons(doc, "sent", x)
+   
+    record["receiver"] = extract_persons(doc, "received", x, fallback_label="Kein Empfänger")
 
     record["persons"] = []
     cfts_record["persons"] = []
