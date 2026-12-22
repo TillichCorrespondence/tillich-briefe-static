@@ -33,9 +33,7 @@
     <xsl:variable name="doc-url">
         <xsl:value-of select="concat('https://tillich-briefe.acdh.oeaw.ac.at/', $link)"/>
     </xsl:variable>
-    <xsl:variable name="pdf-url">
-        <xsl:value-of select="concat('https://tillich-briefe.acdh.oeaw.ac.at/', $pdf)"/>
-</xsl:variable>
+    
 
     <xsl:template match="/">
         <html class="h-100" lang="de">
@@ -103,7 +101,7 @@
                                             <span class="visually-hidden">Deprecated PDF</span>
                                         </i>
                                     </a>
-                                    <a href="{$pdf-url}">
+                                    <a href="{$pdf}">
                                         <i class="ps-1 bi bi-filetype-pdf fs-2" title="Als PDF herunterladen"
                                             visually-hidden="true">
                                             <span class="visually-hidden">Als PDF herunterladen</span>
