@@ -203,12 +203,12 @@
         <xsl:text> [</xsl:text><xsl:value-of select="tei:expan"/><xsl:text>]</xsl:text>
     </xsl:template>
     
-    <!-- Text formatting -->
-    <xsl:template match="tei:hi[@rend='u']">\underline{<xsl:apply-templates/>}</xsl:template>
+    <!-- Text formatting : all hi should be italics (Besprechung Nov. 2026)-->
+   <!--  <xsl:template match="tei:hi[@rend='u']">\underline{<xsl:apply-templates/>}</xsl:template>
     
-    <xsl:template match="tei:hi[@rend='uu']">\underline{\underline{<xsl:apply-templates/>}}</xsl:template>
+    <xsl:template match="tei:hi[@rend='uu']">\underline{\underline{<xsl:apply-templates/>}}</xsl:template> -->
     
-    <xsl:template match="tei:hi[@rend='aq']">\textit{<xsl:apply-templates/>}</xsl:template>
+    <xsl:template match="tei:hi[@rend='aq' or 'uu' or 'u']">\textit{<xsl:apply-templates/>}</xsl:template>
     
     <xsl:template match="tei:del[@rend='ow']">\sout{<xsl:apply-templates/>}
     </xsl:template>
